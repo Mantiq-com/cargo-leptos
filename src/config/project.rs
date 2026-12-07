@@ -278,12 +278,18 @@ impl Project {
         }
 
         if !additional_rustflags.is_empty() {
-            let config = cargo_config2::Config::load().expect("Valid config file");
-            let rustflags = if wasm {
-                config.rustflags("wasm32-unknown-unknown")
+            let config = cargo_config2::Config::load_with_cwd(&self.working_dir)
+                .expect("Valid config file");
+            // RUSTFLAGS replaces the flags Cargo takes from its configuration for the target
+            // being built, so start from that target's flags: the server's are the ones of
+            // `bin-target-triple` when it is set.
+            let host = target_lexicon::HOST.to_string();
+            let target = if wasm {
+                "wasm32-unknown-unknown"
             } else {
-                config.rustflags(target_lexicon::HOST.to_string())
+                self.bin.target_triple.as_deref().unwrap_or(&host)
             };
+            let rustflags = config.rustflags(target);
 
             if let Ok(Some(rustflags)) = rustflags {
                 let _ = rustflags

@@ -1,0 +1,14 @@
+[workspace]
+
+[package]
+name = "bin-target"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[package.metadata.leptos]
+# The server is built for another target than the host. `.cargo/config.toml`
+# gives that target flags of its own.
+bin-target-triple = "x86_64-unknown-linux-musl"

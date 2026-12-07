@@ -121,6 +121,28 @@ fn test_project_release() {
 }
 
 #[test]
+fn test_bin_target_triple_rustflags() {
+    let cli = dev_opts();
+    let conf = Config::test_load(
+        cli,
+        "examples",
+        "examples/bin-target/Cargo.toml",
+        true,
+        None,
+    );
+
+    let mut command = Command::new("cargo");
+    let (envs, cargo) = build_cargo_server_cmd("build", &conf.projects[0], &mut command, None);
+
+    assert!(cargo.contains("--target=x86_64-unknown-linux-musl"), "{cargo}");
+    // RUSTFLAGS replaces the flags of the target being built, so it has to carry them.
+    assert!(
+        envs.ends_with("RUSTFLAGS=--cfg=bin_target_flags --cfg erase_components"),
+        "{envs}"
+    );
+}
+
+#[test]
 fn test_workspace_project1() {
     const ENV_REF: &str = if cfg!(windows) {
         "\
